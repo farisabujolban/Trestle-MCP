@@ -1,6 +1,6 @@
 {
     "name": "trestle-mcp",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Trestle-MCP gives agents access to your local learning map.",
     "repository": {
         "type": "git",
