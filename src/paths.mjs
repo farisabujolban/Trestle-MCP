@@ -1,29 +1,47 @@
+import { existsSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 
-/** Returns a user-scoped data path independent of the calling project's working directory. */
+/** Resolves the data path without moving an existing map or model. */
 export function learningMapDirectory() {
-    // The registered path survives clients that pass only selected environment variables to subprocesses.
-    const registered = process.env.LEARNING_MAP_DATA_DIR;
+    // Prefer the Trestle-MCP override and accept the override passed by previous client registrations.
+    for (const registered of [process.env.TRESTLE_MCP_DATA_DIR, process.env.LEARNING_MAP_DATA_DIR]) {
+        if (registered && isAbsolute(registered)) return registered;
+    }
 
-    if (registered && isAbsolute(registered)) return registered;
     const home = homedir();
 
     switch (process.platform) {
         case 'darwin':
-            return join(home, 'Library', 'Application Support', 'Learning Map MCP');
+            return defaultDataDirectory(
+                join(home, 'Library', 'Application Support'),
+                'Trestle-MCP',
+                'Learning Map MCP',
+            );
         case 'win32': {
             const local = process.env.LOCALAPPDATA;
+            const parent = local && isAbsolute(local) ? local : join(home, 'AppData', 'Local');
 
-            return join(local && isAbsolute(local) ? local : join(home, 'AppData', 'Local'), 'Learning Map MCP');
+            return defaultDataDirectory(parent, 'Trestle-MCP', 'Learning Map MCP');
         }
 
         default: {
             const xdg = process.env.XDG_DATA_HOME;
+            const parent = xdg && isAbsolute(xdg) ? xdg : join(home, '.local', 'share');
 
-            return join(xdg && isAbsolute(xdg) ? xdg : join(home, '.local', 'share'), 'learning-map-mcp');
+            return defaultDataDirectory(parent, 'trestle-mcp', 'learning-map-mcp');
         }
     }
+}
+
+/** @param {string} parent @param {string} currentName @param {string} legacyName */
+function defaultDataDirectory(parent, currentName, legacyName) {
+    const current = join(parent, currentName);
+    const legacy = join(parent, legacyName);
+
+    if (!existsSync(current) && statSync(legacy, { throwIfNoEntry: false })?.isDirectory()) return legacy;
+
+    return current;
 }
 
 export function codexDirectory() {

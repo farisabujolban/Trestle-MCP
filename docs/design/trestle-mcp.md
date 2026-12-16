@@ -1,24 +1,24 @@
-# Local learning-map MCP
+# Trestle-MCP
 
-The downloadable learning-map tool lets an agent explain unfamiliar ideas in any subject using concepts the user already
+Trestle-MCP lets an agent explain unfamiliar ideas in any subject using concepts the user already
 knows. It runs as a local Model Context Protocol (MCP) server and owns one map per OS user across projects. The agent
 leads the conversation and assesses proficiency. The server stores the map and performs retrieval locally. This
 standalone product has no dependency on the hosted mobile app or a paid inference API.
 
 ## Setup and first use
 
-One Node.js package serves macOS, Windows, and Linux with the same `learning-map-mcp setup` command. Setup installs the model, registers
+One Node.js package serves macOS, Windows, and Linux with the same `trestle-mcp setup` command. Setup installs the model, registers
 the local server with Codex, verifies that Codex can connect, and prints a prompt the user can send to start onboarding.
 The package selects any platform-specific runtime dependencies during installation. The Codex registration is
-host-specific. Other compatible agents can install the model with `learning-map-mcp setup --model-only` and launch
-the same server with `learning-map-mcp serve` over stdio.
+host-specific. Other compatible agents can install the model with `trestle-mcp setup --model-only` and launch
+the same server with `trestle-mcp serve` over stdio.
 Install the package in a persistent npm prefix so Codex can keep using the registered absolute launcher path.
 The registration saves the absolute app data directory so Codex subprocesses use the same map even when the host
 filters shell environment variables. Setup checks discovery through the local Codex App Server without starting a model turn.
 [Distribution decision](../decisions/distribute-one-node-package.md)
 
 Setup can be rerun after a successful or interrupted attempt. It reuses a verified model download, preserves the map,
-and keeps one Codex registration for the tool. If connection verification fails after the registration changes, setup
+and updates the `trestle-mcp` Codex registration. If connection verification fails after the registration changes, setup
 restores the previous entry or removes the entry it just created. It reports the failed step and tells the user they
 can retry. It prints the onboarding prompt after verification succeeds.
 
@@ -59,6 +59,12 @@ timestamp, score history, quiz answers, or evidence notes.
 
 ## Storage and retrieval
 
+On a fresh install, Trestle-MCP uses its own OS-specific data directory. If that directory is absent and the previous
+Learning Map MCP directory exists, Trestle-MCP opens the previous directory in place. An absolute
+`TRESTLE_MCP_DATA_DIR` overrides the defaults. Existing client configurations can still pass an absolute
+`LEARNING_MAP_DATA_DIR`. Codex setup writes the resolved path with the new variable and registers `trestle-mcp`.
+Users can remove the old Codex entry after setup verifies the new one.
+
 The MCP stores concepts and direct links in SQLite in the user's local application data. Confirmed relationships give
 the agent a specific connection to explain, such as jitter reducing synchronized retries. The lookup only includes links
 whose endpoints are both in the returned matches. [SQLite storage decision](../decisions/use-sqlite-for-the-local-knowledge-map.md)
@@ -73,9 +79,11 @@ useful matches. Proficiency is returned separately from relevance.
 - Run setup on clean environments for each supported OS and architecture. Verify that the model installs, Codex connects,
   and setup prints the onboarding prompt after a successful connection. Verify local inference after setup without
   network access.
-- Rerun setup with an existing map and verified model. Confirm that setup preserves both and keeps one Codex entry.
+- Rerun setup with an existing map and verified model. Confirm that setup preserves both and updates the same `trestle-mcp` entry.
   Interrupt setup during model installation and retry. Force connection verification to fail after registration, then
   check that setup restores the prior entry or removes the new one and reports the failed step.
+- Check default data paths on a fresh install and an upgrade. Confirm that the upgraded CLI opens the existing data
+  directory and that an absolute path supplied by an MCP client takes precedence.
 - Use a fresh map to check that setup leaves onboarding to the user. Confirm and save a concept, then retrieve it in a
   fresh conversation. Repeat the save with a new confirmed link and verify that the original ID and score persist.
   Replay the save and verify that the new link appears once.

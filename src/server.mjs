@@ -14,12 +14,12 @@ const confirmedLink = z.object({ targetId: id, relationship: text }).strict();
 const link = confirmedLink.extend({ sourceId: id });
 
 /**
- * Registers the domain-neutral tool contracts on a standard MCP server.
+ * Exposes the learning tools and reports trestle-mcp during the MCP handshake.
  * @param {import('./learning-map.mjs').LearningMap} map
  */
 export function createServer(map) {
     const server = new McpServer(
-        { name: 'learning-map', version: '0.1.0' },
+        { name: 'trestle-mcp', version: '0.1.0' },
         {
             instructions:
                 'When the user is learning an unfamiliar term or idea in any subject, call get_learning_context before answering. If it returns relevant knowledge, connect the explanation to the saved concept using the user’s own wording. Ask for confirmation before saving proposed concepts and links.',

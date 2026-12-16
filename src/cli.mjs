@@ -14,7 +14,7 @@ import { registerWithRollback } from './setup.mjs';
 const relevanceCutoff = 0.79;
 const data = learningMapDirectory();
 const model = join(data, 'models', 'multilingual-e5-small-761b726');
-const help = 'Usage: learning-map-mcp setup [--model-only] | serve';
+const help = 'Usage: trestle-mcp setup [--model-only] | serve';
 
 /** @param {string} name @param {() => Promise<void>} work */
 async function step(name, work) {
@@ -25,7 +25,7 @@ async function step(name, work) {
     }
 }
 
-/** @param {boolean} modelOnly */
+/** Prepares the model and optionally registers trestle-mcp in Codex. @param {boolean} modelOnly */
 async function setup(modelOnly) {
     await mkdir(data, { recursive: true, mode: 0o700 });
 
@@ -34,7 +34,7 @@ async function setup(modelOnly) {
     await step('Install and verify the local embedding model', () => prepareModel(model));
 
     if (modelOnly) {
-        console.log('Local model verified. Configure your MCP client to run learning-map-mcp serve over stdio.');
+        console.log('Local model verified. Configure your MCP client to run trestle-mcp serve over stdio.');
 
         return;
     }
@@ -46,12 +46,12 @@ async function setup(modelOnly) {
     });
     await registerWithRollback(
         join(codexHome, 'config.toml'),
-        () => step('Register learning-map with Codex', () => registerCodex(data, launcher)),
+        () => step('Register Trestle-MCP with Codex', () => registerCodex(data, launcher)),
         () => verifyCodex(data, toolNames),
     );
-    console.log('Codex discovered all three learning-map tools. Start a fresh conversation and send this prompt:\n');
+    console.log('Codex discovered all three Trestle-MCP tools. Start a fresh conversation and send this prompt:\n');
     console.log(
-        'Help me start my learning map. Ask what I already understand about a topic I am working on. Propose short concepts in my own words and any meaningful links to my saved concepts. Show me the proposed concepts and links together for my confirmation before saving anything. When I ask about an unfamiliar idea, use the learning-map MCP get_learning_context tool to see whether a saved concept can help explain it.',
+        'Help me start my learning map. Ask what I already understand about a topic I am working on. Propose short concepts in my own words and any meaningful links to my saved concepts. Show me the proposed concepts and links together for my confirmation before saving anything. When I ask about an unfamiliar idea, use the Trestle-MCP get_learning_context tool to see whether a saved concept can help explain it.',
     );
 }
 
@@ -65,7 +65,7 @@ async function serve() {
         async (text, kind) => {
             localModel ??= openModel(model).catch((error) => {
                 localModel = undefined;
-                throw new Error('Could not open the local model. Run learning-map-mcp setup to verify and repair it.', {
+                throw new Error('Could not open the local model. Run trestle-mcp setup to verify and repair it.', {
                     cause: error,
                 });
             });
@@ -98,8 +98,7 @@ try {
     console.error(error instanceof Error ? error.message : error);
 
     if (command === 'setup') {
-        const setupCommand =
-            rest[0] === '--model-only' ? 'learning-map-mcp setup --model-only' : 'learning-map-mcp setup';
+        const setupCommand = rest[0] === '--model-only' ? 'trestle-mcp setup --model-only' : 'trestle-mcp setup';
 
         console.error(`You can retry with ${setupCommand}.`);
     }

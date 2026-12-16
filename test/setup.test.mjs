@@ -8,9 +8,9 @@ import { installAsset } from '../src/download.mjs';
 import { registerWithRollback } from '../src/setup.mjs';
 
 test('failed Codex verification restores a previous config or removes a newly created file', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'learning-map-setup-'));
+    const directory = await mkdtemp(join(tmpdir(), 'trestle-mcp-setup-'));
     const config = join(directory, 'config.toml');
-    const old = '# comment\n[mcp_servers.learning-map]\nurl = "https://example.com/mcp"\nenabled = false\n';
+    const old = '# comment\n[mcp_servers.trestle-mcp]\nurl = "https://example.com/mcp"\nenabled = false\n';
 
     try {
         for (const existing of [false, true]) {
@@ -18,7 +18,7 @@ test('failed Codex verification restores a previous config or removes a newly cr
             await assert.rejects(
                 registerWithRollback(
                     config,
-                    () => writeFile(config, '[mcp_servers.learning-map]\ncommand = "node"\n'),
+                    () => writeFile(config, '[mcp_servers.trestle-mcp]\ncommand = "node"\n'),
                     async () => {
                         throw new Error('startup timed out');
                     },
@@ -35,7 +35,7 @@ test('failed Codex verification restores a previous config or removes a newly cr
 });
 
 test('model files are verified before installation and valid downloads are reused', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'learning-map-model-'));
+    const directory = await mkdtemp(join(tmpdir(), 'trestle-mcp-model-'));
     const file = join(directory, 'artifact');
     const sha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
 
@@ -51,7 +51,7 @@ test('model files are verified before installation and valid downloads are reuse
 });
 
 test('a concurrent setup cannot replace the Codex entry while verification is in progress', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'learning-map-setup-'));
+    const directory = await mkdtemp(join(tmpdir(), 'trestle-mcp-setup-'));
     const config = join(directory, 'config.toml');
     const phases = new EventEmitter();
     const entered = once(phases, 'verifying');

@@ -3,7 +3,7 @@ import spawn from 'cross-spawn';
 import { z } from 'zod';
 import { codexDirectory } from './paths.mjs';
 
-const serverName = 'learning-map';
+const serverName = 'trestle-mcp';
 
 const response = z.object({
     id: z.number(),
@@ -36,10 +36,10 @@ export async function checkCodex(cwd) {
     runCodex(['--version'], cwd);
 }
 
-/** Replaces the single user-level Codex entry. @param {string} cwd @param {string} launcher */
+/** Adds or updates the user-level trestle-mcp Codex entry. @param {string} cwd @param {string} launcher */
 export async function registerCodex(cwd, launcher) {
     runCodex(
-        ['mcp', 'add', serverName, '--env', `LEARNING_MAP_DATA_DIR=${cwd}`, '--', process.execPath, launcher, 'serve'],
+        ['mcp', 'add', serverName, '--env', `TRESTLE_MCP_DATA_DIR=${cwd}`, '--', process.execPath, launcher, 'serve'],
         cwd,
     );
 }
@@ -101,9 +101,9 @@ export async function verifyCodex(cwd, tools) {
 
 /** @param {ReturnType<typeof createInterface>} lines @param {import('node:stream').Writable} stdin @param {string[]} tools */
 async function discoverTools(lines, stdin, tools) {
-    /** @param {object} message */
+    /** Sends a newline-delimited request from Trestle-MCP setup. @param {object} message */
     const send = (message) => stdin.write(`${JSON.stringify(message)}\n`);
-    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'learning-map-setup', version: '0.1.0' } } });
+    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'trestle-mcp-setup', version: '0.1.0' } } });
     let nextId = 1;
 
     for await (const line of lines) {
@@ -133,7 +133,7 @@ async function discoverTools(lines, stdin, tools) {
         });
     }
 
-    throw new Error('Codex did not discover all three learning-map tools.');
+    throw new Error('Codex did not discover all three Trestle-MCP tools.');
 }
 
 /** @param {string} line */
