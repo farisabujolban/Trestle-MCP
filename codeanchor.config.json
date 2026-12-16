@@ -1,0 +1,3 @@
+{
+    "exclude": [".pnpm-store/**", ".tools/**", ".husky/_/**", "dist/**", "coverage/**", "tools/oxlint/anti-slop/**"]
+}

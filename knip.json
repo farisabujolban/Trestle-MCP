@@ -1,0 +1,4 @@
+{
+    "project": ["*.mjs", "tooling/**/*.mjs", "src/**/*.mjs", "test/**/*.mjs"],
+    "entry": ["test/*.test.mjs"]
+}

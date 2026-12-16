@@ -1,0 +1,9 @@
+node_modules/
+.pnpm-store/
+.tools/
+dist/
+coverage/
+.husky/_/
+.env
+.env.*
+!.env.example

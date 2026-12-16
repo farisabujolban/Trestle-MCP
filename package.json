@@ -1,0 +1,76 @@
+{
+    "name": "learning-map-mcp",
+    "version": "0.1.0",
+    "description": "A personal local learning map over Model Context Protocol.",
+    "bin": {
+        "learning-map-mcp": "src/cli.mjs"
+    },
+    "files": [
+        "src"
+    ],
+    "os": [
+        "darwin",
+        "linux",
+        "win32"
+    ],
+    "cpu": [
+        "x64",
+        "arm64"
+    ],
+    "type": "module",
+    "packageManager": "pnpm@10.29.2",
+    "engines": {
+        "node": ">=22.22.0 <23 || >=24"
+    },
+    "scripts": {
+        "prepare": "husky",
+        "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm unused:check && pnpm check:anchors",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "lint": "pnpm lint:oxlint && pnpm lint:eslint",
+        "lint:oxlint": "oxlint --deny-warnings .",
+        "lint:eslint": "eslint . --max-warnings=0",
+        "typecheck": "tsc --noEmit",
+        "unused:check": "knip",
+        "check:anchors": "codeanchor scan --repo",
+        "check:anchors:staged": "codeanchor scan --staged",
+        "test": "node --test tooling/quality.test.mjs \"test/*.test.mjs\"",
+        "verify:push": "pnpm check && pnpm test",
+        "secrets:install": "sh tooling/install-gitleaks.sh",
+        "secrets:staged": ".tools/gitleaks git --staged --redact",
+        "secrets:history": ".tools/gitleaks git --log-opts=--all --redact",
+        "audit:javascript": "pnpm audit"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "20.5.3",
+        "@commitlint/config-conventional": "20.5.3",
+        "@farisabujolban/codeanchor": "0.2.1",
+        "@farisabujolban/eslint-plugin-codeanchor": "0.2.1",
+        "@oxlint/plugins": "1.90.0",
+        "@types/cross-spawn": "6.0.6",
+        "@types/node": "22.19.17",
+        "eslint": "10.12.0",
+        "husky": "9.1.7",
+        "knip": "6.41.0",
+        "lint-staged": "16.4.0",
+        "oxlint": "1.90.0",
+        "prettier": "3.9.10",
+        "typescript": "5.9.3",
+        "typescript-eslint": "8.76.0"
+    },
+    "pnpm": {
+        "overrides": {
+            "eslint>minimatch": "11.0.13"
+        },
+        "ignoredBuiltDependencies": [
+            "onnxruntime-node"
+        ]
+    },
+    "dependencies": {
+        "@huggingface/tokenizers": "0.2.0",
+        "@modelcontextprotocol/sdk": "1.32.2",
+        "cross-spawn": "7.0.6",
+        "onnxruntime-node": "1.23.2",
+        "zod": "4.6.7"
+    }
+}

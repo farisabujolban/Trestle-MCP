@@ -1,0 +1,9 @@
+.git/
+node_modules/
+.pnpm-store/
+.tools/
+.husky/_/
+dist/
+coverage/
+pnpm-lock.yaml
+tools/oxlint/anti-slop/

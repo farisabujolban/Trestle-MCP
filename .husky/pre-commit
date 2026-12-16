@@ -1,0 +1,3 @@
+pnpm secrets:staged &&
+    pnpm check:anchors:staged &&
+    pnpm exec lint-staged
