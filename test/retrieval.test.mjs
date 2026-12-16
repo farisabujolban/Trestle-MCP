@@ -9,7 +9,9 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { z } from 'zod';
 import { cases, concepts, conversationalConcepts, conversationalQueries } from './retrieval-cases.mjs';
 
-/** @param {string} home @param {string} cwd @param {string} [registeredDirectory] */
+/** Launches Trestle-MCP with an isolated home and optional registered path.
+ * @param {string} home @param {string} cwd @param {string} [registeredDirectory]
+ */
 async function connect(home, cwd, registeredDirectory) {
     const client = new Client({ name: 'local-retrieval-test', version: '1.0.0' });
     await client.connect(
@@ -20,7 +22,7 @@ async function connect(home, cwd, registeredDirectory) {
                 HOME: home,
                 LOCALAPPDATA: home,
                 XDG_DATA_HOME: home,
-                LEARNING_MAP_DATA_DIR: registeredDirectory ?? '',
+                TRESTLE_MCP_DATA_DIR: registeredDirectory ?? '',
             },
             cwd,
             stderr: 'inherit',
@@ -30,7 +32,7 @@ async function connect(home, cwd, registeredDirectory) {
     return client;
 }
 
-const source = process.env.LEARNING_MAP_TEST_MODEL;
+const source = process.env.TRESTLE_MCP_TEST_MODEL;
 
 /** @type {[string, [string, string][], [string, string | null, string?][]][]} */
 const suites = [
@@ -45,15 +47,15 @@ const suites = [
 for (const [description, savedConcepts, queries] of suites)
     test(description, { skip: !source }, async () => {
         assert.ok(source);
-        const home = await mkdtemp(join(tmpdir(), 'learning-map-e2e-'));
+        const home = await mkdtemp(join(tmpdir(), 'trestle-mcp-e2e-'));
 
         try {
             const [projectA, projectB] = [join(home, 'project A'), join(home, 'project B')];
 
             const data =
                 process.platform === 'darwin'
-                    ? join(home, 'Library', 'Application Support', 'Learning Map MCP')
-                    : join(home, process.platform === 'win32' ? 'Learning Map MCP' : 'learning-map-mcp');
+                    ? join(home, 'Library', 'Application Support', 'Trestle-MCP')
+                    : join(home, process.platform === 'win32' ? 'Trestle-MCP' : 'trestle-mcp');
 
             await Promise.all([mkdir(projectA), mkdir(projectB), mkdir(join(data, 'models'), { recursive: true })]);
             await cp(source, join(data, 'models', 'multilingual-e5-small-761b726'), { recursive: true });

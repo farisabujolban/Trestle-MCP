@@ -2,7 +2,7 @@
 
 Use SQLite as the database for the standalone Model Context Protocol (MCP) tool. The MCP process will open a database file
 on the user's laptop. The file stores concepts, definitions, current proficiency scores, explicit relationships,
-and embeddings for similarity search. The [release design](../design/local-learning-map-mcp.md) defines the stored
+and embeddings for similarity search. The [release design](../design/trestle-mcp.md) defines the stored
 fields and write behavior.
 
 ## Why SQLite fits

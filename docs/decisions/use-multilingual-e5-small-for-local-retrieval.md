@@ -1,11 +1,11 @@
 # Use Multilingual E5 Small for local retrieval
 
-Use `intfloat/multilingual-e5-small` as the default embedding model for the standalone learning-map MCP tool. Setup
+Use `intfloat/multilingual-e5-small` as the default embedding model for Trestle-MCP. Setup
 will download a pinned model artifact and verify that it can generate embeddings locally. After setup, retrieval runs
 offline.
 
 Run the ONNX model on the CPU inside the MCP's Node.js process. ONNX Runtime provides prebuilt Node.js CPU binaries for
-Windows, macOS, and Linux. This fits the single-package distribution. The [release design](../design/local-learning-map-mcp.md) records the pinned model
+Windows, macOS, and Linux. This fits the single-package distribution. The [release design](../design/trestle-mcp.md) records the pinned model
 artifact and runtime. [ONNX Runtime platform support](https://onnxruntime.ai/docs/get-started/with-javascript/node.html#supported-versions),
 [Distribution decision](distribute-one-node-package.md)
 

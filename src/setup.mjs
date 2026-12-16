@@ -36,7 +36,7 @@ async function restore(file, previous) {
  * @param {string} config @param {() => Promise<void>} register @param {() => Promise<void>} verify
  */
 export async function registerWithRollback(config, register, verify) {
-    // SQLite releases this lock if setup exits unexpectedly. The lock file contains no map or configuration data.
+    // Keep the lock name shared with earlier installs. SQLite releases it when setup exits.
     const lock = new DatabaseSync(`${config}.learning-map.lock`);
 
     try {
@@ -44,7 +44,7 @@ export async function registerWithRollback(config, register, verify) {
         await replaceAndVerify(config, register, verify);
     } catch (error) {
         if (error instanceof Error && 'errcode' in error && error.errcode === 5) {
-            throw new Error('Another setup is registering learning-map with Codex.', { cause: error });
+            throw new Error('Another setup is registering Trestle-MCP with Codex.', { cause: error });
         }
 
         throw error;

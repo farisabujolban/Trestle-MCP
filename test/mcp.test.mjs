@@ -16,6 +16,7 @@ test('MCP discovery, schemas, writes, and recoverable input errors', async () =>
     await client.connect(clientTransport);
 
     try {
+        assert.equal(client.getServerVersion()?.name, 'trestle-mcp');
         const { tools } = await client.listTools();
         assert.deepEqual(tools.map((tool) => tool.name).sort(), [
             'add_concept',

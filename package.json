@@ -1,9 +1,13 @@
 {
-    "name": "learning-map-mcp",
-    "version": "0.1.0",
-    "description": "A personal local learning map over Model Context Protocol.",
+    "name": "trestle-mcp",
+    "version": "0.1.1",
+    "description": "Trestle-MCP gives agents access to your local learning map.",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/farisabujolban/Trestle-MCP"
+    },
     "bin": {
-        "learning-map-mcp": "src/cli.mjs"
+        "trestle-mcp": "src/cli.mjs"
     },
     "files": [
         "src"
