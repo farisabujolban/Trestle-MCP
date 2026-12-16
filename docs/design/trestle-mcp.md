@@ -97,6 +97,24 @@ useful matches. Proficiency is returned separately from relevance.
 - With the tool descriptions as guidance, ask Codex for an explanation on a non-coding topic. Check that it consults
   the map and uses a familiar concept when one is relevant.
 
+## Automated npm releases
+
+On each push to `main`, the publish workflow checks the exact name and version from `package.json` against the public
+npm registry. If that version exists, the workflow skips it. A 404 starts release verification. Other registry errors
+fail the run so a network or authentication error cannot trigger a publish.
+
+For a new version, the workflow installs locked dependencies, runs `pnpm verify:push`,
+then packs and uploads the tarball. The publish job checks the version again and sends that tarball to npm.
+Runs share a queue. Rerun a failed workflow from `main` to retry the same version. If npm accepted the tarball on the
+first attempt, the retry skips it. Before the next release, verify that a push with the current version skips publishing.
+For the next intended release, verify that the new version appears on npm with GitHub Actions provenance.
+
+In the npm settings for `trestle-mcp`, authorize `publish.yml` in the GitHub repository `farisabujolban/Trestle-MCP`
+for direct publishing. Leave the environment field empty. Only the publish job requests an OIDC token.
+Create the connection when the next release is ready. npm expires a new connection if it hasn't published successfully
+within two days. [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+[Publishing decision](../decisions/use-npm-trusted-publishing.md)
+
 ## Release choices
 
 The package uses Node's built-in SQLite driver and ONNX Runtime 1.23.2, whose npm artifact includes CPU binaries

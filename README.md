@@ -77,3 +77,9 @@ Format checks and other verification commands are read-only. The separate format
 To create the release tarball from this checkout, invoke the `pack` subcommand in pnpm. To include real CPU retrieval in `pnpm test`, set
 `TRESTLE_MCP_TEST_MODEL` to the verified `models/multilingual-e5-small-761b726` directory under the user data directory
 above. The test starts two MCP processes with a temporary map and uses the same package entry point as Codex.
+
+## Release to npm
+
+Bump the version in `package.json` for a release and push it to `main`. The [publish workflow](.github/workflows/publish.yml)
+runs the checks and publishes the tarball to npm through Trusted Publishing. Versions already on npm are skipped.
+See the [release design](docs/design/trestle-mcp.md#automated-npm-releases) for setup and recovery.

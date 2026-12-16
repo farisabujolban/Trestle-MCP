@@ -2,6 +2,10 @@
     "name": "trestle-mcp",
     "version": "0.1.0",
     "description": "Trestle-MCP gives agents access to your local learning map.",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/farisabujolban/Trestle-MCP"
+    },
     "bin": {
         "trestle-mcp": "src/cli.mjs"
     },
