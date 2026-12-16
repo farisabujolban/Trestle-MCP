@@ -7,20 +7,21 @@ standalone product has no dependency on the hosted mobile app or a paid inferenc
 
 ## Setup and first use
 
-One Node.js package serves macOS, Windows, and Linux with the same `trestle-mcp setup` command. Setup installs the model, registers
-the local server with Codex, verifies that Codex can connect, and prints a prompt the user can send to start onboarding.
-The package selects any platform-specific runtime dependencies during installation. The Codex registration is
-host-specific. Other compatible agents can install the model with `trestle-mcp setup --model-only` and launch
-the same server with `trestle-mcp serve` over stdio.
-Install the package in a persistent npm prefix so Codex can keep using the registered absolute launcher path.
-The registration saves the absolute app data directory so Codex subprocesses use the same map even when the host
-filters shell environment variables. Setup checks discovery through the local Codex App Server without starting a model turn.
+One Node.js package serves macOS, Windows, and Linux. `trestle-mcp setup --model-only` installs or verifies the
+local model and prints the onboarding prompt. `trestle-mcp config` writes a machine-specific JSON definition to
+standard output. It does not install the model, open the map, or change client settings. The definition runs
+`trestle-mcp serve` over stdio and includes the absolute Node.js executable, launcher path, and data directory.
+Clients that launch the server on the same machine can use that definition to share the map even if they filter
+shell variables. Install the package in a persistent npm prefix to keep the launcher path stable.
+
+`trestle-mcp setup --codex` prepares the model, registers the server, and checks discovery through the local Codex
+App Server without starting a model turn. Bare `trestle-mcp setup` retains that behavior for existing installs.
 [Distribution decision](../decisions/distribute-one-node-package.md)
 
-Setup can be rerun after a successful or interrupted attempt. It reuses a verified model download, preserves the map,
-and updates the `trestle-mcp` Codex registration. If connection verification fails after the registration changes, setup
+Setup can be rerun after a successful or interrupted attempt. It reuses a verified model download and preserves the map.
+When automatic Codex registration is selected, setup updates that entry. If connection verification fails after registration, setup
 restores the previous entry or removes the entry it just created. It reports the failed step and tells the user they
-can retry. It prints the onboarding prompt after verification succeeds.
+can retry. Both setup modes print the onboarding prompt.
 
 Onboarding starts when the user sends the prompt. The agent asks what they understand in a topic they are working on.
 It proposes concepts in the user's wording and any meaningful links to existing concepts. The user confirms the proposed
@@ -76,6 +77,8 @@ useful matches. Proficiency is returned separately from relevance.
 
 ## Release verification
 
+- Generate a client configuration with a data path that contains spaces. Launch it in a standard MCP stdio client
+  and verify tool discovery, the advertised package version, and creation of the map in that directory.
 - Run setup on clean environments for each supported OS and architecture. Verify that the model installs, Codex connects,
   and setup prints the onboarding prompt after a successful connection. Verify local inference after setup without
   network access.

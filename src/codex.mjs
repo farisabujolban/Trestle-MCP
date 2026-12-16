@@ -1,9 +1,10 @@
 import { createInterface } from 'node:readline';
 import spawn from 'cross-spawn';
 import { z } from 'zod';
+import manifest from '../package.json' with { type: 'json' };
 import { codexDirectory } from './paths.mjs';
 
-const serverName = 'trestle-mcp';
+const serverName = manifest.name;
 
 const response = z.object({
     id: z.number(),
@@ -101,9 +102,13 @@ export async function verifyCodex(cwd, tools) {
 
 /** @param {ReturnType<typeof createInterface>} lines @param {import('node:stream').Writable} stdin @param {string[]} tools */
 async function discoverTools(lines, stdin, tools) {
-    /** Sends a newline-delimited request from Trestle-MCP setup. @param {object} message */
+    /** Sends a newline-delimited request from the installed version of Trestle-MCP. @param {object} message */
     const send = (message) => stdin.write(`${JSON.stringify(message)}\n`);
-    send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'trestle-mcp-setup', version: '0.1.0' } } });
+    send({
+        id: 1,
+        method: 'initialize',
+        params: { clientInfo: { name: 'trestle-mcp-setup', version: manifest.version } },
+    });
     let nextId = 1;
 
     for await (const line of lines) {

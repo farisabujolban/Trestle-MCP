@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import manifest from '../package.json' with { type: 'json' };
 import { MapInputError } from './learning-map.mjs';
 
 const queryTool = 'get_learning_context';
@@ -14,12 +15,12 @@ const confirmedLink = z.object({ targetId: id, relationship: text }).strict();
 const link = confirmedLink.extend({ sourceId: id });
 
 /**
- * Exposes the learning tools and reports trestle-mcp during the MCP handshake.
+ * Exposes the learning tools and reports the installed package's version during the MCP handshake.
  * @param {import('./learning-map.mjs').LearningMap} map
  */
 export function createServer(map) {
     const server = new McpServer(
-        { name: 'trestle-mcp', version: '0.1.0' },
+        { name: manifest.name, version: manifest.version },
         {
             instructions:
                 'When the user is learning an unfamiliar term or idea in any subject, call get_learning_context before answering. If it returns relevant knowledge, connect the explanation to the saved concept using the user’s own wording. Ask for confirmation before saving proposed concepts and links.',
